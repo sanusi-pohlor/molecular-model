@@ -1,6 +1,6 @@
 import periodicTable from './periodic-table.json';
 
-type Element = {
+interface RawElement {
   name: string;
   appearance: string | null;
   atomic_mass: number;
@@ -32,21 +32,31 @@ type Element = {
   electronegativity_pauling: number | null;
   ionization_energies: number[];
   'cpk-hex': string | null;
-  image: {
-    title: string;
-    url: string;
-    attribution: string;
-  };
   block: string;
-};
+}
 
-type PeriodicTable = {
-  elements: Element[];
-};
+interface PeriodicTableData {
+  elements: RawElement[];
+}
 
-const typedPeriodicTable: PeriodicTable = periodicTable;
+export interface PeriodicElement {
+  atomicNumber: number;
+  symbol: string;
+  name: string;
+  atomicMass: number;
+  group: number;
+  period: number;
+  category: string;
+  phase: string;
+  cpkHex: string | null;
+  electronegativity: number | null;
+  electronConfiguration: string;
+  summary: string;
+}
 
-export const elements = typedPeriodicTable.elements.map((element) => ({
+const typedPeriodicTable = periodicTable as unknown as PeriodicTableData;
+
+export const elements: PeriodicElement[] = typedPeriodicTable.elements.map((element) => ({
   atomicNumber: element.number,
   symbol: element.symbol,
   name: element.name,
@@ -54,4 +64,13 @@ export const elements = typedPeriodicTable.elements.map((element) => ({
   group: element.xpos,
   period: element.ypos,
   category: element.category,
+  phase: element.phase,
+  cpkHex: element['cpk-hex'],
+  electronegativity: element.electronegativity_pauling,
+  electronConfiguration: element.electron_configuration_semantic,
+  summary: element.summary,
 }));
+
+export const elementsBySymbol: Record<string, PeriodicElement> = Object.fromEntries(
+  elements.map((el) => [el.symbol, el])
+);
